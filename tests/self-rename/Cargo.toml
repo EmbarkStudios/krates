@@ -1,0 +1,7 @@
+[package]
+name = "self-rename"
+version = "0.1.0"
+edition = "2021"
+
+[dev-dependencies]
+self-rename-test = { package = "self-rename", path = "." }

@@ -1283,6 +1283,9 @@ impl Builder {
                 }
 
                 let maybe_real_name = pkg.name();
+                // cargo metadata reports a dependency of a package on itself under the
+                // package's own name, even if the dependency is renamed
+                let is_self_dep = pkg == pid;
                 let strong = features.is_some();
 
                 // If there are multiple versions of the same package we use the
@@ -1321,7 +1324,7 @@ impl Builder {
 
                             // Crates can rename the dependency package themselves
                             let dname = dep.rename.as_deref().unwrap_or(&dep.name);
-                            if maybe_real_name != dname && !dep_names_match(dname, rdep) {
+                            if maybe_real_name != dname && !dep_names_match(dname, rdep) && !(is_self_dep && dep.name == maybe_real_name) {
                                 return false;
                             }
 
@@ -1348,7 +1351,7 @@ impl Builder {
 
                                 // Crates can rename the dependency package themselves
                                 let dname = dep.rename.as_deref().unwrap_or(&dep.name);
-                                if maybe_real_name != dname && !dep_names_match(dname, rdep) {
+                                if maybe_real_name != dname && !dep_names_match(dname, rdep) && !(is_self_dep && dep.name == maybe_real_name) {
                                     return false;
                                 }
 

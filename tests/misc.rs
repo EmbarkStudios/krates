@@ -406,3 +406,17 @@ fn no_deps() {
     cmd.manifest_path("tests/package-rename/Cargo.toml");
     cmd.exec().unwrap();
 }
+
+/// cargo metadata reports a renamed dependency of a package on itself under the
+/// package's own name, not the rename
+#[test]
+fn renamed_self_dependency() {
+    let mut cmd = krates::Cmd::new();
+    cmd.manifest_path("tests/self-rename/Cargo.toml");
+
+    let graph = krates::Builder::new()
+        .build::<ktest::JustId, krates::Edge, _>(cmd, |_f: krates::cm::Package| {})
+        .expect("failed to build graph");
+
+    assert_eq!(graph.len(), 1);
+}
